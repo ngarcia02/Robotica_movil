@@ -75,4 +75,4 @@ A continuación mostraré los vídeos de la práctica con el método de navegaci
 
 ⭐ REFERENCIAS
 
-Robotics Academy: https://jderobot.github.io/RoboticsAcademy/exercises/AutonomousCars/global_navigation/
+Robotics Academy: https://jderobot.github.io/RoboticsAcademy/exercises/MobileRobots/laser_mapping
