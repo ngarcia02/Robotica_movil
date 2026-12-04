@@ -14,7 +14,7 @@ En esta práctica construimos el mapa de rejilla probabilístico de un almacén 
 ## ⭐ Arquitectura de la práctica
 Como ya se ha comentado la práctica se divide en dos apartados:
 
-### CREACIÓN DEL MAPA
+### 🗺️CREACIÓN DEL MAPA
 El mapa es una matriz de 970 × 1500 celdas (`evidencia`) en la que se acumula la evidencia de ocupación de cada celda en forma de **log-odds**. Trabajar en log-odds tiene la ventaja de que actualizar la creencia de una celda se reduce a una simple suma, sin tener que multiplicar probabilidades.
 
 Se definen dos constantes a partir de la probabilidad que asignamos a cada tipo de observación:
@@ -34,7 +34,7 @@ El proceso en cada actualización es el siguiente:
 
 Una decisión importante es **cuándo se actualiza el mapa**. Solo se actualiza si el robot está en modo "avanzar", va recto (error de rumbo menor que `TOL_RECTO`) y ha recorrido al menos 0.3 m desde la última actualización. De este modo evitamos incorporar lecturas tomadas durante los giros, que son las que más error de odometría introducen, y reducimos el coste computacional.
 
-### MÉTODO DE NAVEGACIÓN
+### 🧭MÉTODO DE NAVEGACIÓN
 Inicialmente decidí aprovechar la estructura del método de navegación pseudoaleatorio de la primera práctica de la asignatura (Práctica1: Basic Vacuum Cleaner). Aunque en un principio dió buenos resultados con la odometria en la casa incial, al observar su comportamiento en el mapa con ruido bajo pude presenciar grandes desvios, que causaban un mapeo erroneo e impreciso.
 Tras algunos ajustes y varias pruebas, llegué a la conclusión de que este error en el mapeo era consecuencia del gran número de rotaciones que realizaba el robot y de sus movimientos no rectilíneos, que acumulaban error en la odometría y, por tanto, en el mapa.
 
@@ -64,7 +64,7 @@ De esta forma el robot tiende a dirigirse hacia las zonas menos conocidas del al
 
 Aunque este método no fue tan preciso como esperaba, mostró resultados bastante aceptables y permitió recorrer una porción amplia del mapa.
 
-## Problemas detectados
+## ⭐ Problemas detectados
 A lo largo de la práctica no detecté ningún problema particular en el desarrollo. Sin embargo, en varias ocasiones tuve problemas con la propia plataforma de Unibotics, que inexplicablemente se quedaba bloqueada y no me dejaba cambiar de mapa ni ejecutar mi programa (generalmente, cerrar la página y volver a abrirla solucionaba el problema).
 
 Como principal limitación del método, cabe destacar que depende de la odometría (`HAL.getOdom`), que acumula deriva con el tiempo. Los tramos largos y los giros exactos minimizan el error, pero en recorridos prolongados pueden aparecer pequeños desajustes entre pasadas (paredes "dobles" en el mapa).
