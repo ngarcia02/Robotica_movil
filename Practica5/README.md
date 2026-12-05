@@ -78,7 +78,14 @@ Como principal limitación del método, cabe destacar que depende de la odometr�
 
 ## ⭐ Vídeos
 A continuación mostraré los vídeos de la práctica con el método de navegación final:
-(subir video, en edición)
+
+En este primer vidoe podemos ver buenos resultados, aunque ya se empiezan a apreciar las desviaciones en el mapeo. El resultado es levemente peor que en el navegación en eses, pero este rocorre todos los pasillos en la nave industrial grande que era el fallo que tenía el segundo método.
+
+[Screencast from 2026-12-05 11-13-37.webm](https://github.com/user-attachments/assets/e6a5cc18-4e3f-4c15-956c-7d761da65fea)
+
+(falta por subir video de low, medium y  high noise, estoy teniendo problemas para subirlos)
+
+
 
 ⭐ REFERENCIAS
 
