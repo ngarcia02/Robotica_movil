@@ -38,12 +38,19 @@ Una decisión importante es **cuándo se actualiza el mapa**. Solo se actualiza 
 Inicialmente decidí aprovechar la estructura del método de navegación pseudoaleatorio de la primera práctica de la asignatura (Práctica1: Basic Vacuum Cleaner). Aunque en un principio dió buenos resultados con la odometria en la casa incial, al observar su comportamiento en el mapa con ruido bajo pude presenciar grandes desvios, que causaban un mapeo erroneo e impreciso.
 Tras algunos ajustes y varias pruebas, llegué a la conclusión de que este error en el mapeo era consecuencia del gran número de rotaciones que realizaba el robot y de sus movimientos no rectilíneos, que acumulaban error en la odometría y, por tanto, en el mapa.
 
-(Añadir video)
+
+
+https://github.com/user-attachments/assets/61306a84-9b3d-4544-8397-068ef5b96569
+
 
 Como consecuencia, decidí apostar por un movimiento con menos giros y sin trayectorias curvas, implementando tramos rectos con giros de noventa grados y menos frecuentes. Esta idea surgió principalmente de la observación del vídeo de ejemplo de la práctica.
 No obstante, la forma en la que fue implementado causaba dificultad para entrar a ciertos pasillos en los mapas del almacén grande, por tanto decidí probar otro método.
 
-(Añadir video)
+
+
+
+https://github.com/user-attachments/assets/fdaf9f3b-fd3d-4adc-9d1b-f1be0bf3efdb
+
 
 #### Método final
 El método final es una máquina de estados con dos modos, **avanzar** y **girar**, que combina tramos rectilíneos con giros siempre de ±90°:
