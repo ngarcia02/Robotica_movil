@@ -83,9 +83,16 @@ En este primer vidoe podemos ver buenos resultados, aunque ya se empiezan a apre
 
 [Screencast from 2026-12-05 11-13-37.webm](https://github.com/user-attachments/assets/e6a5cc18-4e3f-4c15-956c-7d761da65fea)
 
-(falta por subir video de low, medium y  high noise, estoy teniendo problemas para subirlos)
+Vídeo low noise:
+https://youtu.be/XT2MpVdzvDo
 
+Vídeo medium noise:
+https://youtu.be/OZdgXXDmUCw
 
+Vídeo high noise:
+https://youtu.be/0FDi9_vhB50
+
+Como podemos ver en los últimos tres vídeos, la navegación es correcta y trata de explorar las diferentes zonas del mapa. No obstante, podemos ver que pese a que inicia con un mapeo correcto y acorde al mapa real, cualquier mínimo desvío puede generar un error, el cuál se va acumulando con el tiempo, si es que no es capaz de recuperarse de esa pequeña desviación.
 
 ⭐ REFERENCIAS
 
