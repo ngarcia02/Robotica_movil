@@ -19,16 +19,9 @@ Además, la población es **dinámica**: crece cuando el robot está perdido, se
 ## ⭐ Arquitectura de la práctica
 Para la realización de esta práctica seguimos los pasos de guía mencionados en el enunciado, separando de tal forma el código en:
  
-```mermaid
-flowchart LR
-    A[Creación de partículas] --> B[Motion model]
-    B --> C[Sensor model]
-    C --> D{¿Degenerada?}
-    D -- sí --> A
-    D -- no --> E[Resample + tamaño adaptativo]
-    E --> F[Estimación de la pose]
-    F --> B
-```
+<p align="center">  
+<img width="1444" height="637" alt="Screenshot from 2026-12-17 11-27-32" src="https://github.com/user-attachments/assets/86ba60ef-65af-4d1b-8d73-13be2a3e6a4e" />
+</p>
 
 ### CREACIÓN DE PARTÍCULAS
  
@@ -65,7 +58,7 @@ Así, si el robot está parado no se añade ruido y la nube no "tiembla". Los á
  
 Funciones `cast_ray(...)` y `sensor_model(...)`.
  
-- **Láser real:** se usan 15 rayos equiespaciados de los 180 disponibles. Según la documentación, el rayo 0 apunta a la derecha, el 90 al frente y el 180 a la izquierda. Los valores `inf` o `nan` se sustituyen por 10 m (alcance máximo).
+- **Láser real:** se usan 15 rayos equiespaciados de los 180 disponibles. Los valores `inf` o `nan` se sustituyen por 10 m (alcance máximo).
 - **Láser esperado (ray casting):** para cada partícula y cada rayo se calculan los puntos del rayo cada 3 cm hasta 10 m, se convierten a píxeles y se busca el primero que cae en una pared o fuera del mapa. Esa distancia es lo que mediría el láser si el robot estuviera ahí. El cálculo está vectorizado por rayo con NumPy.
 - **Peso:** el error por rayo se limita a 2 m (para que un objeto que no está en el mapa no hunda a una partícula buena) y se pasa a una gaussiana:
  
