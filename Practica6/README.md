@@ -38,7 +38,7 @@ Función `crear_particulas(n)`.
  
 Función `motion_model(particles, rot1, trans, rot2)`.
  
-Se usa el **movimiento incremental** de la odometría entre dos instantes (no su valor absoluto, ya que su sistema de referencia no coincide con el del mundo). Se descompone en tres movimientos independientes del sistema de coordenadas:
+Usamos el **movimiento incremental** de la odometría entre dos instantes. Se descompone en tres movimientos independientes del sistema de coordenadas:
  
 ```
 rot1  = atan2(dy, dx) - yaw_anterior     (giro hacia donde se desplazó)
