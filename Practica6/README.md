@@ -1,3 +1,5 @@
+
+
 <h1 align="center">PRÁCTICA 5: MonteCarlo laser-based robot localization</h1> 
 
 <p align="center">  
@@ -107,6 +109,7 @@ La pose se visualiza en cada iteración con `WebGUI.showPosition(x, y, yaw)` (es
 
 ## ⭐ Problemas detectados
 
+Durante la práctica enfrente problemas con la visualización de las particulas sobre todo al inicio de la ejecución donde lanzamos un numero de partículas sobre el mapa en posiciones aleatorias. Para resolverlo decidí crear una función de visualización donde adaptaba el peso únicamente para que fuesen visibles sin afectar al correcto peso de las partículas guardado en la variable weights.
 ## ⭐ Vídeos
 
 A continuación los vídeos de la ejecución completa y añadidos:
@@ -115,7 +118,10 @@ A continuación los vídeos de la ejecución completa y añadidos:
 https://github.com/user-attachments/assets/bd79b4c1-8bc5-4599-b87e-a1737f50da38
 
 
-(añdir videos restantes)
+En este video vemos el comportamiento ante una reubicación del robot en medio de la ejecución. Podemos ver como inicialemnete se bloquea un poco y vuelve a incrementar nuevamente las particulas hasta que tras unos segundos logra volver a ejecutar normalmente y localizarse.
+
+https://github.com/user-attachments/assets/ed10d036-c49a-4ca6-b2f7-6a6833d9fffb
+
 
 ⭐ REFERENCIAS
 
