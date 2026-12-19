@@ -11,6 +11,7 @@ Repositorio con las prácticas de la asignatura Robótica movil, desarrolladas e
 | 3 | Obstacle Avoidance (VFF) | Navegación local con campos de fuerzas virtuales: el coche esquiva obstáculos y recorre el circuito pasando por todos los waypoints | [`Practica3/`](Practica3) |
 | 4 | Global Navigation | Navegación de un coche autónomo por medio de GPP| [`Practica4/`](Practica4) |
 | 5 | Laser Mapping | Mapeo de rejilla probabilistico de una nave industrial| [`Practica5/`](Practica5) |
+| 6 | MonteCarlo laser-based robot localization | Autolocalización por medio de un filtro de partículas adaptativo | [`Practica6/`](Practica6) |
 
  
  
