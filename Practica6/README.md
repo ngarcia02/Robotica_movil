@@ -1,6 +1,6 @@
 
 
-<h1 align="center">PRÁCTICA 5: MonteCarlo laser-based robot localization</h1> 
+<h1 align="center">PRÁCTICA 6: MonteCarlo laser-based robot localization</h1> 
 
 <p align="center">  
 <img width="300" height="240" alt="giphy" src="https://github.com/user-attachments/assets/5a99c6ad-c7c2-4b19-a8d7-fe7d448839a9" />
