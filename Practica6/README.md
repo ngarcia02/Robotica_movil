@@ -12,19 +12,25 @@ Programar un robot equipado con **láser** y **odometría** para que se **autolo
 Para ello se implementa un **filtro de partículas adaptativo (AMCL, *Adaptive Monte Carlo Localization*)**: la creencia sobre la posición del robot se representa con una población de partículas, cada una con posición `(x, y)`, orientación `yaw` y peso. En cada iteración:
  
 1. Se mueven las partículas según la odometría (**modelo de movimiento**).
-2. Se pesan comparando el láser real con el láser que mediría cada partícula (**modelo de observación**).
-3. Se genera una nueva población con el algoritmo de la **ruleta** (**remuestreo**).
-4. Se entrega y visualiza la **pose estimada**.
+2. Se genera una nueva población con el algoritmo de la **ruleta**, usando los pesos de la corrección anterior (**remuestreo**).
+3. Se pesan las partículas comparando el láser real con el láser que mediría cada una (**modelo de observación**).
+4. Se estima y se visualiza la **pose del robot**.
  
 Además, la población es **dinámica**: crece cuando el robot está perdido, se reduce cuando está bien localizado y se **reinicia en posiciones aleatorias** si degenera.
-
+ 
 ## ⭐ Arquitectura de la práctica
 Para la realización de esta práctica seguimos los pasos de guía mencionados en el enunciado, separando de tal forma el código en:
- 
-<p align="center">  
-<img width="1444" height="637" alt="Screenshot from 2026-12-17 11-27-32" src="https://github.com/user-attachments/assets/86ba60ef-65af-4d1b-8d73-13be2a3e6a4e" />
-</p>
 
+```mermaid
+flowchart LR
+    A[Creación de partículas] --> B[Motion model]
+    B --> C[Resample]
+    C --> D[Sensor model]
+    D --> E[Estimación]
+    E --> B
+    D -. degeneración .-> A
+```
+ 
 ### CREACIÓN DE PARTÍCULAS
  
 Función `crear_particulas(n)`.
@@ -58,17 +64,18 @@ Así, si el robot está parado no se añade ruido y la nube no "tiembla". Los á
  
 ### SENSOR MODEL
  
-Funciones `cast_ray(...)` y `sensor_model(...)`.
+Funciones `cast_ray(...)`, `expected_scan(...)` y `sensor_model(...)`.
  
 - **Láser real:** se usan 15 rayos equiespaciados de los 180 disponibles. Los valores `inf` o `nan` se sustituyen por 10 m (alcance máximo).
-- **Láser esperado (ray casting):** para cada partícula y cada rayo se calculan los puntos del rayo cada 3 cm hasta 10 m, se convierten a píxeles y se busca el primero que cae en una pared o fuera del mapa. Esa distancia es lo que mediría el láser si el robot estuviera ahí. El cálculo está vectorizado por rayo con NumPy.
-- **Peso:** el error por rayo se limita a 2 m (para que un objeto que no está en el mapa no hunda a una partícula buena) y se pasa a una gaussiana:
+- **Láser esperado (ray casting):** para cada partícula y cada rayo se calculan los puntos del rayo cada 3 cm hasta 10 m, se convierten a píxeles y se busca el primero que cae en una pared o fuera del mapa. Esa distancia es lo que mediría el láser si el robot estuviera ahí. Los puntos de cada rayo se calculan de una vez con NumPy.
+- **Peso:** el error de cada rayo se limita a 2 m (para que un objeto que no está en el mapa no hunda a una partícula buena) y se convierte en peso con una gaussiana:
  
   ```
-  log_peso = - Σ error² / (2 σ²)  +  log(peso_anterior)
+  error_rayo = min(|esperado - real|, 2 m)
+  peso = peso_previo · exp( - Σ error_rayo² / (2 σ²) )        σ = 1.5 m
   ```
  
-  Se trabaja en **logaritmos** para evitar que todos los pesos salgan 0. Después se resta el máximo, se aplica `exp` y se normaliza para que sumen 1. Al multiplicar por el peso anterior (`prior`), la evidencia se acumula entre actualizaciones.
+  El `peso_previo` es el que deja el remuestreo (`1/n`). Después los pesos se normalizan para que sumen 1. 
 - La función devuelve también el **error medio de la mejor partícula**, que se usa para detectar la degeneración.
 - El sensor solo se ejecuta cuando el robot se ha movido lo suficiente (10 cm o 0.15 rad) desde la última corrección, para no contar varias veces la misma medida.
  
@@ -77,18 +84,20 @@ Funciones `cast_ray(...)` y `sensor_model(...)`.
 Función `resample(particles, weights, n_nuevo)`.
  
 - **Algoritmo de la ruleta:** cada partícula ocupa un sector proporcional a su peso y se "gira la ruleta" `n_nuevo` veces (`np.random.choice(..., p=weights)`). Las partículas con más peso aparecen varias veces y las de peso bajo desaparecen.
+- **Cuándo se ejecuta:** al comienzo de cada corrección, con los pesos de la corrección anterior y sobre las partículas que ya se han movido con la odometría (cada partícula arrastra su peso, así que es equivalente a remuestrear antes de moverlas). La primera corrección no remuestrea, porque aún no hay pesos, y lo mismo ocurre justo después de reiniciar la población (`n_nuevo = 0`).
+- Se remuestrea siempre que se corrige con el sensor.
 - Se añade un pequeño ruido (0.03) a las copias para que se separen, se normaliza el yaw y los pesos vuelven a `1/n`.
-- Se remuestrea solo si el **número efectivo de partículas** `N_eff = 1 / Σ w²` cae por debajo de `n/2`, o si hay que cambiar el tamaño de la población.
+- `n_nuevo` es el tamaño de la nueva población, decidido al final de la corrección anterior según la situación del robot.
  
 #### Población adaptativa y reinicio
  
 | Situación | Condición | Acción |
 |---|---|---|
-| **Perdido** | concentración < `CONC_PERDIDO` (0.6) | la población crece ×1.25 hasta `N_MAX` |
-| **Bien localizado** | concentración > `CONC_BIEN` (0.9) y error de la mejor partícula < `UMBRAL_BIEN`, durante `BIEN_MAX` (10) actualizaciones seguidas | la población se reduce ×0.8 hasta `N_MIN` |
-| **Degenerada** | error de la mejor partícula > `UMBRAL_PERDIDO` (0.8 m) durante `MALAS_MAX` (5) actualizaciones seguidas | se reinicia con `N_MAX` partículas aleatorias |
+| **Perdido** | concentración < `CONC_PERDIDO` (0.6) | la población crece ×1.25 hasta `N_MAX` (600) |
+| **Bien localizado** | concentración > `CONC_BIEN` (0.9) y error de la mejor partícula < `UMBRAL_BIEN` (0.5 m), durante `BIEN_MAX` (10) correcciones seguidas | la población se reduce ×0.8 hasta `N_MIN` (100) |
+| **Degenerada** | error de la mejor partícula > `UMBRAL_PERDIDO` (0.8 m) durante `MALAS_MAX` (5) correcciones seguidas | se reinicia con `N_MAX` partículas aleatorias |
  
-La **concentración** es la fracción del peso total que está agrupada alrededor de la zona más poblada (la calcula la estimación de pose).
+La **concentración** es la fracción del peso total que está agrupada alrededor de la zona más pesada (la calcula la estimación de pose). El nuevo tamaño se aplica en el siguiente remuestreo.
  
 ### ESTIMACIÓN
  
@@ -96,20 +105,21 @@ Función `estimate_pose(particles, weights)`.
  
 Mientras hay varios grupos de partículas, la media de todas caería **entre** ellos, en un sitio donde no hay nada. Por eso:
  
-1. Para cada partícula se buscan las que están a menos de 0.75 m.
-2. Se elige el grupo que reúne más peso.
+1. Para cada partícula se suman los pesos de las que están a menos de 0.75 m.
+2. Se elige el grupo que reúne más peso. Ese peso, como los pesos suman 1, es la **concentración**.
 3. Se calcula la **media ponderada** de ese grupo para `x` e `y`. El yaw, al ser un ángulo, se promedia con `atan2(Σ w·sin, Σ w·cos)`.
  
-La pose se visualiza en cada iteración con `WebGUI.showPosition(x, y, yaw)` (estimación en azul, posición real del simulador en rojo).
+La pose se visualiza en cada iteración con `WebGUI.showPosition(x, y, yaw)` (estimación en verde, posición real del simulador en rojo).
  
 ### OTROS ELEMENTOS
  
 - **Movimiento del robot:** avanza a 0.3 m/s. Como el bumper está desactivado, se usa el láser: si el mínimo de los rayos centrales (75–105) es menor de 0.7 m, gira hacia el lado más libre hasta que haya más de 1.2 m de paso.
-- **Visualización:** `showParticles` espera `[x, y, yaw, peso]`. Los pesos reales (`≈ 1/n`) hacían las partículas casi invisibles, así que se dibuja un **peso visual** (el peso dividido entre el máximo, con un mínimo de 0.1).
-
+- **Visualización:** `showParticles` espera `[x, y, yaw, peso]`. Los pesos reales (`≈ 1/n`) hacían las partículas casi invisibles, así que se dibuja un **peso visual** (el peso dividido entre el máximo, con un mínimo de 0.1) sin modificar los pesos reales que usa el filtro.
+ 
 ## ⭐ Problemas detectados
+ 
+Durante la práctica tuve problemas con la visualización de las partículas, sobre todo al inicio de la ejecución, cuando se lanza un número de partículas en posiciones aleatorias sobre el mapa. Para resolverlo creé una función de visualización que adapta el peso únicamente para que se vean, sin afectar al peso real de las partículas guardado en la variable `weights`.
 
-Durante la práctica enfrente problemas con la visualización de las particulas sobre todo al inicio de la ejecución donde lanzamos un numero de partículas sobre el mapa en posiciones aleatorias. Para resolverlo decidí crear una función de visualización donde adaptaba el peso únicamente para que fuesen visibles sin afectar al correcto peso de las partículas guardado en la variable weights.
 ## ⭐ Vídeos
 
 A continuación los vídeos de la ejecución completa y añadidos:
