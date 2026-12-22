@@ -21,16 +21,10 @@ Además, la población es **dinámica**: crece cuando el robot está perdido, se
 ## ⭐ Arquitectura de la práctica
 Para la realización de esta práctica seguimos los pasos de guía mencionados en el enunciado, separando de tal forma el código en:
 
-```mermaid
-flowchart LR
-    A[Creación de partículas] --> B[Motion model]
-    B --> C[Resample]
-    C --> D[Sensor model]
-    D --> E[Estimación]
-    E --> B
-    D -. degeneración .-> A
-```
- 
+<p align="center">  
+<img width="895" height="278" alt="Screenshot from 2026-12-22 23-00-42" src="https://github.com/user-attachments/assets/8ff83ae0-3f4a-482b-922d-e1a3d5969a19" />
+</p>
+
 ### CREACIÓN DE PARTÍCULAS
  
 Función `crear_particulas(n)`.
